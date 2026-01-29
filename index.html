@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resistance and Combining Resistors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
+        
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains+Mono', monospace; }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            background-image: linear-gradient(#6366f1, #6366f1);
+            background-repeat: no-repeat;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border: 2px solid white;
+        }
+
+        section {
+            padding-top: 4rem;
+            padding-bottom: 4rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .meter-glow {
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-12">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white p-6 shadow-lg sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <span class="text-yellow-400">⚡</span>
+                    Resistance and Combining Resistors
+                </h1>
+            </div>
+            <nav class="flex gap-4 overflow-x-auto max-w-full text-sm font-medium">
+                <a href="#intro" class="hover:text-yellow-300">Theory</a>
+                <a href="#factors" class="hover:text-yellow-300">Factors</a>
+                <a href="#practical" class="hover:text-indigo-900 bg-yellow-400 px-3 py-1 rounded-full text-indigo-900">Live Lab</a>
+                <a href="#combining" class="hover:text-yellow-300">Resistors</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 space-y-12">
+        
+        <!-- Introduction -->
+        <section id="intro">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <h2 class="text-3xl font-bold text-indigo-900">What is Electrical Resistance?</h2>
+                    <p class="text-slate-600 leading-relaxed font-semibold">
+                        Electrical resistance is the prevention or the stopping of the flow of current.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed">
+                        Resistance in materials arise because of the collisions between the <strong>delocalised electrons</strong> and the <strong>ions</strong> in the metallic lattice.
+                    </p>
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                        <canvas id="latticeCanvas" width="400" height="160" class="w-full h-40 bg-slate-900 rounded-lg"></canvas>
+                        <div class="mt-4 flex items-center gap-4">
+                            <span class="text-xs font-bold text-slate-400">TEMP CONTROL</span>
+                            <input type="range" id="tempSlider" min="10" max="100" value="50" oninput="updateTemp(this.value)" class="flex-1">
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-indigo-900 text-white p-8 rounded-3xl shadow-xl">
+                    <h3 class="text-xl font-bold mb-4">Key Objectives</h3>
+                    <ul class="space-y-4 text-indigo-100">
+                        <li class="flex gap-3"><span class="text-yellow-400">✔</span> Describe collision theory in conductors.</li>
+                        <li class="flex gap-3"><span class="text-yellow-400">✔</span> Use a simulation to gather experimental data.</li>
+                        <li class="flex gap-3"><span class="text-yellow-400">✔</span> Analyze the relationship between length and Ω.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Factors Explorer -->
+        <section id="factors">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-8">Factors Affecting Resistance</h2>
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div class="space-y-8">
+                        <div class="space-y-2">
+                            <div class="flex justify-between font-bold text-sm"><label>Length (L)</label><span id="lenLabel" class="text-indigo-600">10cm</span></div>
+                            <input type="range" min="10" max="100" value="10" oninput="updateFactors()" id="fLen" class="w-full">
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between font-bold text-sm"><label>Thickness (W)</label><span id="thickLabel" class="text-indigo-600">1.0x</span></div>
+                            <input type="range" min="1" max="4" step="0.5" value="1" oninput="updateFactors()" id="fThick" class="w-full">
+                        </div>
+                        <div class="p-6 bg-slate-900 rounded-2xl text-center">
+                            <span class="text-slate-400 text-xs uppercase font-bold tracking-widest block mb-2">Calculated Resistance</span>
+                            <div class="text-5xl font-black text-indigo-400 font-mono" id="fRes">1.00 <span class="text-xl">Ω</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-100 rounded-3xl p-8 flex flex-col items-center justify-center min-h-[300px]">
+                        <div id="visualWire" class="bg-gradient-to-r from-orange-400 via-orange-300 to-orange-400 rounded-full shadow-lg border-y-2 border-orange-500/20 transition-all duration-300" style="width: 10%; height: 20px;"></div>
+                        <p class="mt-8 text-xs text-slate-400 font-bold uppercase tracking-widest text-center">Material Visualization</p>
+                    </div>
+                </div>
+
+                <!-- Explanation of Factors -->
+                <div class="mt-12 grid md:grid-cols-2 gap-8 border-t border-slate-100 pt-8">
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-indigo-800 flex items-center gap-2">
+                            <span class="text-lg">📏</span> Length & Resistance
+                        </h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            As the <strong>length</strong> of the conductor increases, the number of ions increase. This increases the number of collisions between the delocalised electrons and the ions, thereby <strong>increasing resistance</strong>.
+                        </p>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-indigo-800 flex items-center gap-2">
+                            <span class="text-lg">↔️</span> Thickness & Resistance
+                        </h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Increasing the <strong>thickness</strong> of the conductor decreases the number of ions per unit volume, decreasing the number of collisions with the delocalised electrons, hence <strong>decreasing the resistance</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE SIMULATION PRACTICAL -->
+        <section id="practical">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-indigo-900">Required Practical: Wire Length Simulation</h2>
+                <div class="mt-6 max-w-3xl mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-left">
+                    <h3 class="font-bold text-indigo-800 mb-4 uppercase text-sm tracking-widest">Method</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-slate-600 text-sm">
+                        <li>Connect a wire stretched on a metre to a battery, a probe and an ammeter in series to measure the current.</li>
+                        <li>Connect a voltmeter in parallel across the wire to measure the voltage.</li>
+                        <li>Touch the probe at 5cm and record the voltage and current.</li>
+                        <li>Divide the voltage by the current to calculate the resistance.</li>
+                        <li>Repeat steps 1-4 for 10cm, 15cm, 20cm, 25cm, 30cm.</li>
+                        <li>Plot a graph of length against the resistance.</li>
+                    </ol>
+                </div>
+                <p class="text-slate-500 mt-6">Move the probe, read the meters, and capture your evidence.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8">
+                <!-- Lab Bench -->
+                <div class="lg:col-span-8 bg-slate-800 p-8 rounded-[2rem] shadow-2xl border-4 border-slate-700 relative overflow-hidden">
+                    <div class="flex justify-between mb-12">
+                        <!-- Voltmeter -->
+                        <div class="bg-slate-900 p-4 rounded-xl border-2 border-indigo-500 w-32 text-center shadow-inner">
+                            <span class="text-[10px] text-indigo-400 font-bold block mb-1">VOLTS (V)</span>
+                            <div id="sim-volts" class="text-2xl font-mono text-indigo-400 meter-glow">0.00</div>
+                        </div>
+                        <!-- Ammeter -->
+                        <div class="bg-slate-900 p-4 rounded-xl border-2 border-emerald-500 w-32 text-center shadow-inner">
+                            <span class="text-[10px] text-emerald-400 font-bold block mb-1">AMPS (A)</span>
+                            <div id="sim-amps" class="text-2xl font-mono text-emerald-400 meter-glow">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Wire & Ruler -->
+                    <div class="relative py-12 px-4 bg-slate-900/50 rounded-2xl border border-white/5">
+                        <div class="h-6 w-full bg-slate-700 rounded-md shadow-inner relative flex items-center">
+                            <!-- Ruler Ticks -->
+                            <div class="absolute inset-0 flex justify-between px-2 pointer-events-none opacity-20">
+                                <div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div>
+                                <div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div><div class="w-px h-full bg-white"></div>
+                                <div class="w-px h-full bg-white"></div>
+                            </div>
+                            <!-- Actual Wire -->
+                            <div class="h-1.5 w-full bg-orange-400 rounded-full shadow-[0_0_10px_rgba(251,146,60,0.5)]"></div>
+                        </div>
+                        <!-- Slider/Probe -->
+                        <input type="range" id="sim-slider" min="0" max="100" value="0" step="1" oninput="runSim()" class="absolute inset-x-4 top-1/2 -translate-y-1/2 opacity-0 h-12 cursor-pointer z-10">
+                        <div id="sim-probe" class="absolute left-4 top-1/2 -translate-y-1/2 w-8 h-8 pointer-events-none transition-all duration-75" style="left: 0%;">
+                            <div class="w-1 h-12 bg-indigo-500 mx-auto -mt-6 rounded-full shadow-lg"></div>
+                            <div class="w-4 h-4 bg-indigo-500 rounded-full mx-auto -mt-10 border-2 border-white"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-between items-center text-white">
+                        <div class="text-sm font-bold text-slate-400">PROBE POSITION: <span id="sim-len" class="text-white">0</span> cm</div>
+                        <button onclick="captureData()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2 rounded-lg font-bold transition-all shadow-lg active:scale-95">Record Data Point</button>
+                    </div>
+                </div>
+
+                <!-- Results Sidebar -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold mb-4">Experimental Evidence</h3>
+                        <div class="max-h-[250px] overflow-y-auto">
+                            <table class="w-full text-sm">
+                                <thead class="text-xs uppercase text-slate-400 border-b">
+                                    <tr><th class="py-2 text-left">L (cm)</th><th class="text-left">V</th><th class="text-left">I</th><th class="text-left">Ω</th></tr>
+                                </thead>
+                                <tbody id="data-table-body" class="text-slate-600 font-mono">
+                                </tbody>
+                            </table>
+                        </div>
+                        <button onclick="clearData()" class="mt-4 text-[10px] text-slate-400 font-bold hover:text-rose-500 uppercase">Clear All Data</button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                        <h3 class="font-bold mb-4">Live Graph</h3>
+                        <div class="aspect-square bg-slate-50 rounded-xl relative p-4">
+                            <svg id="live-graph" viewBox="0 0 100 100" class="w-full h-full">
+                                <line x1="10" y1="90" x2="95" y2="90" stroke="#cbd5e1" stroke-width="0.5" />
+                                <line x1="10" y1="90" x2="10" y2="5" stroke="#cbd5e1" stroke-width="0.5" />
+                                <g id="graph-points"></g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Check Task -->
+        <section id="progress-check">
+            <div class="max-w-4xl mx-auto bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                <h2 class="text-2xl font-bold text-indigo-900 mb-6 flex items-center gap-2">
+                    <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center text-sm">?</span>
+                    Progress Check: Experimental Analysis
+                </h2>
+                <div class="space-y-8">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-slate-700">1. What is the independent variable?</label>
+                            <input type="text" id="pc-q1" placeholder="Enter variable..." class="w-full p-3 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm">
+                            <div id="pc-feedback-1" class="text-xs font-semibold hidden"></div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-slate-700">2. What is the dependent variable?</label>
+                            <input type="text" id="pc-q2" placeholder="Enter variable..." class="w-full p-3 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm">
+                            <div id="pc-feedback-2" class="text-xs font-semibold hidden"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-700">3. What are the control variables?</label>
+                        <input type="text" id="pc-q3" placeholder="List thickness, material, etc..." class="w-full p-3 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm">
+                        <div id="pc-feedback-3" class="text-xs font-semibold hidden"></div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-slate-700">4. Explain the pattern in the graph?</label>
+                        <textarea id="pc-q4" rows="3" placeholder="Describe the relationship observed..." class="w-full p-3 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"></textarea>
+                        <div id="pc-feedback-4" class="text-xs font-semibold hidden"></div>
+                    </div>
+                    <button onclick="checkProgress()" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 shadow-lg active:scale-[0.98] transition-all">Check Task Answers</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Combining -->
+        <section id="combining">
+            <h2 class="text-3xl font-bold text-indigo-900 mb-8">Combining Resistors</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 text-center">
+                    <h3 class="text-xl font-bold text-indigo-900 mb-6">Series Circuit</h3>
+                    <svg viewBox="0 0 200 80" class="mx-auto w-64 h-auto">
+                        <line x1="0" y1="40" x2="200" y2="40" stroke="#64748b" stroke-width="3" />
+                        <rect x="50" y="25" width="40" height="30" fill="white" stroke="#3b82f6" stroke-width="3" rx="4" />
+                        <text x="70" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">R<tspan baseline-shift="sub" font-size="8">1</tspan></text>
+                        <rect x="110" y="25" width="40" height="30" fill="white" stroke="#3b82f6" stroke-width="3" rx="4" />
+                        <text x="130" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">R<tspan baseline-shift="sub" font-size="8">2</tspan></text>
+                    </svg>
+                    <div class="bg-indigo-50 p-4 rounded-xl text-indigo-900 font-bold mt-4 font-mono text-lg italic">
+                        i.e. R<sub>total</sub> = R<sub>1</sub> + R<sub>2</sub>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-4 italic">Resistors are connected end-to-end. There is only one path for current.</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 text-center">
+                    <h3 class="text-xl font-bold text-indigo-900 mb-6">Parallel Circuit</h3>
+                    <svg viewBox="0 0 200 120" class="mx-auto w-64 h-auto">
+                        <line x1="40" y1="30" x2="40" y2="90" stroke="#64748b" stroke-width="3" />
+                        <line x1="160" y1="30" x2="160" y2="90" stroke="#64748b" stroke-width="3" />
+                        <line x1="0" y1="60" x2="40" y2="60" stroke="#64748b" stroke-width="3" />
+                        <line x1="160" y1="60" x2="200" y2="60" stroke="#64748b" stroke-width="3" />
+                        <line x1="40" y1="30" x2="160" y2="30" stroke="#64748b" stroke-width="3" />
+                        <line x1="40" y1="90" x2="160" y2="90" stroke="#64748b" stroke-width="3" />
+                        <rect x="80" y="15" width="40" height="30" fill="white" stroke="#10b981" stroke-width="3" rx="4" />
+                        <text x="100" y="35" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">R<tspan baseline-shift="sub" font-size="8">1</tspan></text>
+                        <rect x="80" y="75" width="40" height="30" fill="white" stroke="#10b981" stroke-width="3" rx="4" />
+                        <text x="100" y="95" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">R<tspan baseline-shift="sub" font-size="8">2</tspan></text>
+                    </svg>
+                    <div class="bg-emerald-50 p-4 rounded-xl text-emerald-900 font-bold mt-4 text-sm leading-relaxed">
+                        The total resistance in a parallel circuit is less than the resistance of the resistor with the least resistance.
+                    </div>
+                    <p class="text-sm text-slate-500 mt-4 italic">Resistors are on separate branches. Current splits between them.</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-[2.5rem] p-10 text-white shadow-2xl grid md:grid-cols-3 gap-12 items-center">
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-indigo-400 uppercase tracking-wide">Resistor<sub>1</sub> (Ω)</label>
+                        <input type="number" id="cR1" value="20" oninput="calcTotal()" class="w-full bg-slate-800 p-4 rounded-xl border border-slate-700 outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-emerald-400 uppercase tracking-wide">Resistor<sub>2</sub> (Ω)</label>
+                        <input type="number" id="cR2" value="50" oninput="calcTotal()" class="w-full bg-slate-800 p-4 rounded-xl border border-slate-700 outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="text-center bg-indigo-900/30 p-8 rounded-3xl border border-indigo-500/30">
+                    <span class="block text-xs font-black text-indigo-400 mb-2 uppercase">Series Total</span>
+                    <div id="series-res" class="text-5xl font-black font-mono">70.0</div>
+                </div>
+                <div class="text-center bg-emerald-900/30 p-8 rounded-3xl border border-emerald-500/30">
+                    <span class="block text-xs font-black text-emerald-400 mb-2 uppercase">Parallel Total</span>
+                    <div id="parallel-res" class="text-5xl font-black font-mono">14.3</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-20 border-t py-12 text-center text-slate-400 text-sm">
+        <p>© Stematrix Interactive Physics Adaptation</p>
+    </footer>
+
+    <script>
+        let tempValue = 50;
+        let labData = [];
+
+        function runSim() {
+            const L = parseFloat(document.getElementById('sim-slider').value);
+            const probe = document.getElementById('sim-probe');
+            const voltsEl = document.getElementById('sim-volts');
+            const ampsEl = document.getElementById('sim-amps');
+            probe.style.left = `calc(${L}% - 4px)`;
+            document.getElementById('sim-len').innerText = L;
+            const V = (0.4 + (0.006 * L)).toFixed(2);
+            const I = (0.28 - (0.0035 * L)).toFixed(2);
+            voltsEl.innerText = L > 0 ? V : "0.00";
+            ampsEl.innerText = L > 0 ? (I > 0 ? I : "0.01") : "0.00";
+        }
+
+        function captureData() {
+            const L = parseFloat(document.getElementById('sim-slider').value);
+            if (L === 0) return;
+            const V = parseFloat(document.getElementById('sim-volts').innerText);
+            const I = parseFloat(document.getElementById('sim-amps').innerText);
+            const R = (V / I).toFixed(1);
+            labData.push({ L, V, I, R });
+            updateTable();
+            updateGraph();
+        }
+
+        function updateTable() {
+            const body = document.getElementById('data-table-body');
+            body.innerHTML = labData.map(d => `
+                <tr class="border-b border-slate-50 last:border-0">
+                    <td class="py-2">${d.L}</td>
+                    <td>${d.V}</td>
+                    <td>${d.I}</td>
+                    <td class="text-indigo-600 font-bold">${d.R}</td>
+                </tr>
+            `).join('');
+        }
+
+        function clearData() {
+            labData = [];
+            updateTable();
+            updateGraph();
+        }
+
+        function updateGraph() {
+            const g = document.getElementById('graph-points');
+            g.innerHTML = labData.map(d => {
+                const x = 10 + (d.L * 0.85);
+                const y = 90 - (d.R * 5.3); 
+                return `<circle cx="${x}" cy="${y}" r="2" fill="#6366f1" />`;
+            }).join('');
+        }
+
+        function checkProgress() {
+            const q1 = document.getElementById('pc-q1').value.toLowerCase().trim();
+            const q2 = document.getElementById('pc-q2').value.toLowerCase().trim();
+            const q3 = document.getElementById('pc-q3').value.toLowerCase().trim();
+            const q4 = document.getElementById('pc-q4').value.toLowerCase().trim();
+            const markQ = (id, condition, correctText) => {
+                const f = document.getElementById(`pc-feedback-${id}`);
+                f.classList.remove('hidden');
+                if(condition) {
+                    f.innerHTML = `✅ Correct: ${correctText}`;
+                    f.className = 'text-xs font-semibold text-emerald-600 mt-1';
+                } else {
+                    f.innerHTML = `❌ Keep thinking...`;
+                    f.className = 'text-xs font-semibold text-rose-600 mt-1';
+                }
+            };
+            markQ(1, q1.includes('length'), "Length of the wire.");
+            markQ(2, q2.includes('resistance'), "Resistance (Ω).");
+            markQ(3, q3.includes('thickness') && (q3.includes('type') || q3.includes('material')) && q3.includes('temp'), "Thickness, Material, and Temperature.");
+            markQ(4, q4.includes('increase') && q4.includes('resistance') && q4.includes('length'), "As length increases, resistance increases.");
+        }
+
+        function updateFactors() {
+            const L = parseFloat(document.getElementById('fLen').value);
+            const T = parseFloat(document.getElementById('fThick').value);
+            const R = (L / (T * 10)).toFixed(2);
+            document.getElementById('lenLabel').innerText = L + ' cm';
+            document.getElementById('thickLabel').innerText = T.toFixed(1) + 'x';
+            document.getElementById('fRes').innerHTML = R + ' <span class="text-xl">Ω</span>';
+            const wire = document.getElementById('visualWire');
+            wire.style.width = L + '%';
+            wire.style.height = (T * 20) + 'px';
+        }
+
+        function calcTotal() {
+            const r1 = parseFloat(document.getElementById('cR1').value) || 0;
+            const r2 = parseFloat(document.getElementById('cR2').value) || 0;
+            document.getElementById('series-res').innerText = (r1 + r2).toFixed(1);
+            document.getElementById('parallel-res').innerText = (r1 > 0 && r2 > 0 ? (r1*r2)/(r1+r2) : 0).toFixed(1);
+        }
+
+        function initLattice() {
+            const canvas = document.getElementById('latticeCanvas');
+            const ctx = canvas.getContext('2d');
+            const ions = [];
+            const electrons = [];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 6; c++) {
+                    ions.push({ bx: (c+1)*60, by: (r+1)*40, v: Math.random()*Math.PI*2 });
+                }
+            }
+            for (let i = 0; i < 20; i++) {
+                electrons.push({ x: Math.random()*400, y: Math.random()*160, vx: 2 + Math.random()*2, vy: Math.random()-0.5 });
+            }
+            function animate() {
+                ctx.clearRect(0,0,400,160);
+                const vib = tempValue / 15;
+                ions.forEach(ion => {
+                    ion.v += 0.05 * (tempValue/25);
+                    const ox = Math.sin(ion.v) * vib;
+                    const oy = Math.cos(ion.v*1.1) * vib;
+                    ctx.beginPath(); ctx.arc(ion.bx+ox, ion.by+oy, 14, 0, 7);
+                    ctx.fillStyle = '#3b82f6'; ctx.fill();
+                });
+                electrons.forEach(e => {
+                    e.x += e.vx; e.y += e.vy;
+                    if (e.x > 400) e.x = 0; if (e.y < 0 || e.y > 160) e.vy *= -1;
+                    ions.forEach(ion => {
+                        const d = Math.sqrt((e.x-ion.bx)**2 + (e.y-ion.by)**2);
+                        if (d < 18) { e.vx *= -0.7; e.x += e.vx*2; }
+                    });
+                    ctx.beginPath(); ctx.arc(e.x, e.y, 4, 0, 7);
+                    ctx.fillStyle = '#facc15'; ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function updateTemp(v) { tempValue = v; }
+
+        window.onload = () => {
+            initLattice();
+            updateFactors();
+            calcTotal();
+            runSim();
+        };
+    </script>
+</body>
+</html>
